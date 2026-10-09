@@ -1,0 +1,32 @@
+[packages]
+aiohttp = {extras=["speedups"], version="==3.8.1"}
+elasticsearch = {extras=["async"], version="==7.12.0"}
+motor = "==2.4.0"
+prozorro-metrics = {version="==1.5.1", index="prozorro"}
+tenacity = "*"
+uvloop = {version = "*", sys_platform = "!= 'win32'"}
+ujson = "*"
+
+[dev-packages]
+nose = "*"
+mypy = "*"
+aiounittest = "*"
+coverage = "*"
+pytest = "*"
+pytest-cov = "*"
+pytest-aiohttp = "*"
+requests-mock = "*"
+safety = "*"
+bandit = "*"
+flake8 = "*"
+ElasticMock = "*"
+
+[[source]]
+url = "https://pypi-int.prozorro.sale/"
+verify_ssl = false
+name = "prozorro"
+
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
