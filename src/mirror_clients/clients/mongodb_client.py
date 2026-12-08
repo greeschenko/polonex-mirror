@@ -40,10 +40,15 @@ class MongoClient(FullMirrorClient):
 
     async def __create_index(self):
         try:
-            # background=True (застаріле в MongoDB 4.2+) змушує Motor
-            # виконувати виклик у thread pool і падає з "can't start new thread"
-            # при вичерпанні лімітів. Без нього індекс створюється асинхронно.
-            await self.collection_ts.create_index('ts', sparse=True)
+            # Motor 2.4 виконує create_index через run_on_executor (окремий
+            # потік) навіть без background=True — на prod це падає з
+            # "can't start new thread". Використовуємо underlying PyMongo
+            # collection: вона переюзує вже наявний клієнт і не створює потік.
+            delegate = getattr(self.collection_ts, 'delegate', None)
+            if delegate is not None:
+                delegate.create_index('ts', sparse=True)
+            else:
+                await self.collection_ts.create_index('ts', sparse=True)
         except Exception:
             LOG.exception('failed to create ts index')
 
