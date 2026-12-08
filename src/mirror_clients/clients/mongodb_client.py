@@ -39,7 +39,13 @@ class MongoClient(FullMirrorClient):
         asyncio.create_task(self.__create_index())
 
     async def __create_index(self):
-        await self.collection_ts.create_index('ts', sparse=True, background=True)
+        try:
+            # background=True (застаріле в MongoDB 4.2+) змушує Motor
+            # виконувати виклик у thread pool і падає з "can't start new thread"
+            # при вичерпанні лімітів. Без нього індекс створюється асинхронно.
+            await self.collection_ts.create_index('ts', sparse=True)
+        except Exception:
+            LOG.exception('failed to create ts index')
 
     async def _save_timestamp(self, _id, ts):
         if not ts:
